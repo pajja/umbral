@@ -257,7 +257,7 @@ h1 {
 }
 .contact {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
+  grid-template-columns: repeat(3, max-content);
   align-content: center;
   justify-content: end;
   align-items: center;

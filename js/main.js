@@ -108,7 +108,7 @@ function updatePages() {
     page.classList.toggle("is-visible", opacity > 0.5);
   });
 
-  filmEvents.classList.toggle("is-visible", progress >= filmEventsRevealAt);
+  filmEvents?.classList.toggle("is-visible", progress >= filmEventsRevealAt);
 
   const footerHeight = getFooterHeight();
   const footerScrollStart = communityScrollPosition - footerHeight;
