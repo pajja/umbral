@@ -6,7 +6,7 @@ const cursor = document.querySelector("#reveal-cursor");
 const canvas = document.querySelector(".stars");
 const context = canvas.getContext("2d");
 const main = document.querySelector("main");
-const pages = [...document.querySelectorAll("main > section")];
+const pages = [...document.querySelectorAll("main section")];
 const mailingButton = document.querySelector(".mailing");
 let stars = [];
 let pointer = { x: -1000, y: -1000 };
@@ -20,14 +20,104 @@ const scrollScatter = 1.5;
 const pageFadeDistance = 0.25;
 const filmScrollStart = 2;
 const filmEventsRevealAt = 2;
-const communityScrollPosition = 3.3;
+const eventGallery = document.querySelector(".event-gallery");
+const eventGalleryToggle = document.querySelector(".event-gallery-toggle");
+const eventGalleryLabel = eventGalleryToggle.querySelector("span");
+const archiveGalleryTitle = eventGalleryLabel.textContent.trim();
+const eventGalleryContent = document.querySelector(".event-gallery-content");
+const firstGalleryHeading = eventGalleryContent.querySelector(
+  ".grouped-gallery h2",
+);
+const eventCursor = document.querySelector("#event-cursor");
+const photoGroups = {
+  "tilla-party": [
+    "aIMG_5506-200kb.jpeg",
+    "caimage00100-200kb.jpeg",
+    "bimage00022 2-200kb.jpeg",
+    "caimage00102-200kb.jpeg",
+    "caimage00112-200kb.jpeg",
+    "cimage00052-200kb.jpeg",
+    "bimage00006 2-200kb.jpeg",
+    "aIMG_5512-200kb.jpeg",
+    "baimage00049 1-200kb.jpeg",
+    "bimage00051 1-200kb.jpeg",
+    "bcimage00043 1-200kb.jpeg",
+    "bbimage00024 1-200kb.jpeg",
+    "bcIMG_5476-200kb.jpeg",
+    "bimage00166-200kb.jpeg",
+    "bimage00143-200kb.jpeg",
+    "aIMG_5504-200kb.jpeg",
+    "aimage00012 1-200kb.jpeg",
+    "bimage00164-200kb.jpeg",
+    "cimage00019-200kb.jpeg",
+    "bimage00141-200kb.jpeg",
+    "cimage00086-200kb.jpeg",
+    "cimage00021-200kb.jpeg",
+    "caimage00098-200kb.jpeg",
+    "aIMG_5509-200kb.jpeg",
+    "baimage00007 1-200kb.jpeg",
+    "aimage00022 1-200kb.jpeg",
+    "cIMG_5532-200kb.jpeg",
+    "bbimage00008 2-200kb.jpeg",
+    "bb-200kb.jpeg",
+    "aimage00162-200kb.jpeg",
+  ],
+  tae: [
+    "cbimage00128-200kb.jpeg",
+    "bimagesm-200kb.jpeg",
+    "faimage00036 1-200kb.jpeg",
+    "gIMG_5508-200kb.jpeg",
+    "gIMG_5486-200kb.jpeg",
+    "cimage00087-200kb.jpeg",
+    "aimage00162-200kb.jpeg",
+    "bimage00155-200kb.jpeg",
+    "bbimage00026 1-200kb.jpeg",
+    "faimage00034 1-200kb.jpeg",
+    "cIMG_5532-200kb (1).jpeg",
+    "cbimage00136-200kb.jpeg",
+    "cimage00037-200kb.jpeg",
+    "dimage00002 1-200kb.jpeg",
+    "cIMG_5561-200kb.jpeg",
+    "cimage00029-200kb.jpeg",
+    "bcIMG_5481-200kb.jpeg",
+    "faimage00035 1-200kb.jpeg",
+    "fuy-200kb.jpeg",
+    "cbimage00116-200kb.jpeg",
+    "baimage00048 1-200kb.jpeg",
+    "fimage00040 1-200kb.jpeg",
+    "dimage00009 1-200kb.jpeg",
+    "fimage00042 1-200kb.jpeg",
+  ],
+  eric: [
+    "eimage00007-200kb.jpeg",
+    "eaimage00016 1-200kb.jpeg",
+    "eimage00004-200kb.jpeg",
+    "eimage00005-200kb.jpeg",
+    "eimage00010-200kb.jpeg",
+    "eaimage00017 1-200kb.jpeg",
+  ],
+};
+
+function buildPhotoGrid(groupName, grid) {
+  for (const fileName of photoGroups[groupName]) {
+    const figure = document.createElement("figure");
+    const image = document.createElement("img");
+    image.src = `assets/${groupName}/${encodeURI(fileName)}`;
+    image.alt = "";
+    image.loading = "lazy";
+    figure.append(image);
+    grid.append(figure);
+  }
+}
 
 function getFooterHeight() {
   return mobileBreakpoint.matches ? 0.4 : 0.15;
 }
 
 function getPageScrollPosition(index) {
-  return index === pages.length - 1 ? communityScrollPosition : index;
+  return index === pages.length - 1
+    ? main.offsetHeight / innerHeight - getFooterHeight()
+    : index;
 }
 
 function loadMailingForm() {
@@ -44,6 +134,43 @@ function loadMailingForm() {
 }
 
 mailingButton.addEventListener("click", loadMailingForm);
+
+buildPhotoGrid("tilla-party", document.querySelector("#tilla-party-grid"));
+buildPhotoGrid("tae", document.querySelector("#tae-grid"));
+buildPhotoGrid("eric", document.querySelector("#eric-grid"));
+
+function updateArchiveGalleryTitle() {
+  const sectionHeaderActive =
+    eventGallery.classList.contains("is-expanded") &&
+    firstGalleryHeading.getBoundingClientRect().top <= 0;
+  eventGalleryLabel.textContent = sectionHeaderActive
+    ? ""
+    : archiveGalleryTitle;
+  if (sectionHeaderActive) {
+    eventGalleryToggle.setAttribute("aria-label", "Hide event gallery");
+  } else {
+    eventGalleryToggle.removeAttribute("aria-label");
+  }
+}
+
+eventGalleryToggle.addEventListener("click", () => {
+  const isExpanded = eventGallery.classList.toggle("is-expanded");
+  eventGalleryToggle.setAttribute("aria-expanded", String(isExpanded));
+  eventGalleryContent.setAttribute("aria-hidden", String(!isExpanded));
+  eventCursor.textContent = isExpanded ? "hide" : "expand";
+  updateArchiveGalleryTitle();
+  updatePages();
+});
+
+eventGalleryToggle.addEventListener("mouseenter", () => {
+  if (!mobileBreakpoint.matches) eventCursor.style.display = "block";
+});
+eventGalleryToggle.addEventListener("mouseleave", () => {
+  eventCursor.style.display = "none";
+});
+eventGalleryToggle.addEventListener("mousemove", (event) => {
+  eventCursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+});
 
 document.addEventListener(
   "submit",
@@ -90,7 +217,12 @@ function updatePages() {
   const progress = scrollY / innerHeight;
 
   pages.forEach((page, index) => {
-    if (page.classList.contains("community-contact")) return;
+    if (
+      page.classList.contains("community-contact") ||
+      page.classList.contains("event-gallery")
+    ) {
+      return;
+    }
 
     const pagePosition = getPageScrollPosition(index);
     const entranceDistance = Math.max(
@@ -111,7 +243,8 @@ function updatePages() {
   filmEvents?.classList.toggle("is-visible", progress >= filmEventsRevealAt);
 
   const footerHeight = getFooterHeight();
-  const footerScrollStart = communityScrollPosition - footerHeight;
+  const footerScrollStart =
+    getPageScrollPosition(pages.length - 1) - footerHeight;
   const footerProgress = Math.min(
     1,
     Math.max(0, (progress - footerScrollStart) / footerHeight),
@@ -137,7 +270,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
 function resize() {
   const scale = Math.min(devicePixelRatio, 2);
-  starFieldHeight = main.offsetHeight;
+  starFieldHeight = Math.min(main.offsetHeight, innerHeight * 4.3);
   canvas.style.height = `${starFieldHeight}px`;
   canvas.width = innerWidth * scale;
   canvas.height = starFieldHeight * scale;
@@ -283,6 +416,7 @@ addEventListener(
   () => {
     moveStarsWithScroll();
     updatePages();
+    updateArchiveGalleryTitle();
   },
   { passive: true },
 );
