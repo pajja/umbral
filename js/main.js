@@ -29,6 +29,10 @@ const firstGalleryHeading = eventGalleryContent.querySelector(
   ".grouped-gallery h2",
 );
 const eventCursor = document.querySelector("#event-cursor");
+const photoViewer = document.querySelector(".photo-viewer");
+const photoViewerFrame = photoViewer.querySelector(".photo-viewer-frame");
+const photoViewerImage = photoViewer.querySelector(".photo-viewer-image");
+const photoViewerClose = photoViewer.querySelector(".photo-viewer-close");
 const photoGroups = {
   "tilla-party": [
     "aIMG_5506-200kb.jpeg",
@@ -99,15 +103,33 @@ const photoGroups = {
 };
 
 function buildPhotoGrid(groupName, grid) {
-  for (const fileName of photoGroups[groupName]) {
+  photoGroups[groupName].forEach((fileName, index) => {
     const figure = document.createElement("figure");
+    const button = document.createElement("button");
     const image = document.createElement("img");
+    const alt = `${groupName} event photo ${index + 1}`;
+    button.type = "button";
+    button.setAttribute("aria-label", `Expand ${alt}`);
     image.src = `assets/${groupName}/${encodeURI(fileName)}`;
-    image.alt = "";
+    image.alt = alt;
     image.loading = "lazy";
-    figure.append(image);
+    button.append(image);
+    figure.append(button);
     grid.append(figure);
-  }
+  });
+}
+
+function sizePhotoViewerImage() {
+  if (!photoViewerImage.naturalWidth) return;
+
+  const maxWidth = Math.min(innerWidth * 0.96, 1400);
+  const maxHeight = Math.min(innerHeight * 0.88, 1000);
+  const scale = Math.min(
+    maxWidth / photoViewerImage.naturalWidth,
+    maxHeight / photoViewerImage.naturalHeight,
+  );
+  photoViewerFrame.style.width = `${photoViewerImage.naturalWidth * scale}px`;
+  photoViewerFrame.style.height = `${photoViewerImage.naturalHeight * scale}px`;
 }
 
 function getFooterHeight() {
@@ -138,6 +160,23 @@ mailingButton.addEventListener("click", loadMailingForm);
 buildPhotoGrid("tilla-party", document.querySelector("#tilla-party-grid"));
 buildPhotoGrid("tae", document.querySelector("#tae-grid"));
 buildPhotoGrid("eric", document.querySelector("#eric-grid"));
+
+document.querySelector(".event-gallery").addEventListener("click", (event) => {
+  const button = event.target.closest(".photo-grid button");
+  if (!button) return;
+
+  const image = button.querySelector("img");
+  photoViewerImage.src = image.src;
+  photoViewerImage.alt = image.alt;
+  photoViewer.showModal();
+  sizePhotoViewerImage();
+});
+
+photoViewerImage.addEventListener("load", sizePhotoViewerImage);
+photoViewerClose.addEventListener("click", () => photoViewer.close());
+photoViewer.addEventListener("click", (event) => {
+  if (event.target === photoViewer) photoViewer.close();
+});
 
 function updateArchiveGalleryTitle() {
   const sectionHeaderActive =
@@ -411,6 +450,7 @@ addEventListener("pointerdown", playActiveFilm, { once: true, passive: true });
 addEventListener("keydown", playActiveFilm, { once: true });
 
 addEventListener("resize", resize);
+addEventListener("resize", sizePhotoViewerImage);
 addEventListener(
   "scroll",
   () => {
